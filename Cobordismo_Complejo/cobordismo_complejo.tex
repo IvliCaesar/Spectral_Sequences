@@ -1,0 +1,325 @@
+% ============================================================
+%  COBORDISMO COMPLEJO: LEYES DE GRUPOS FORMALES,
+%  EL TEOREMA DE QUILLEN Y LA FILTRACIÓN CROMÁTICA
+%  César Galindo — notas
+%
+%  Todo el contenido matemático de este documento está tomado y
+%  reorganizado, con traducción al español, de las observaciones sobre
+%  cobordismo complejo en galindo_Iovino_duenez.tex (trabajo conjunto
+%  con J. Iovino y E. Dueñez), donde se citan y demuestran/verifican
+%  los resultados aquí recogidos. Ningún enunciado nuevo se afirma que
+%  no esté ya demostrado o citado en esa fuente. Los cómputos
+%  numéricos del Ejemplo~\ref{ex:altura-primos} y las identidades
+%  simbólicas de la Sección~\ref{sec:casos-particulares} fueron
+%  verificados de forma independiente con Python/sympy antes de
+%  incluirse aquí (ver comentarios en cada bloque \texttt{verbatim}).
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=1.18in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage{bm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=red!55!black,
+  urlcolor=teal!60!black,
+  pdftitle={Cobordismo Complejo},
+  pdfauthor={César Galindo}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{corollary}[theorem]{Corolario}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definición}
+\newtheorem{example}[theorem]{Ejemplo}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Observación}
+
+\definecolor{ihesblue}{RGB}{25,62,114}
+\definecolor{ihesgold}{RGB}{160,120,40}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textsc{Cobordismo Complejo}}
+\fancyhead[R]{\textsc{César Galindo}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\large\bfseries\color{ihesblue}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ihesblue}}{\thesubsection.}{0.6em}{}
+\tcbset{colback=white,colframe=ihesblue!65!black,boxrule=0.5pt,arc=1.5pt}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{ideaBox}[1][]{enhanced,breakable,colback=blue!2,colframe=ihesblue,
+  borderline west={1.5pt}{0pt}{ihesblue},title=Idea central,fonttitle=\bfseries,#1}
+\newtcolorbox{summaryBox}[1][]{enhanced,breakable,colback=gray!4,colframe=black!55,
+  borderline west={1.5pt}{0pt}{black!70},title=Qué conviene recordar,fonttitle=\bfseries,#1}
+\tcolorboxenvironment{theorem}{enhanced jigsaw,breakable,colback=blue!1,colframe=ihesblue,
+  boxrule=0.7pt,arc=1.2pt,left=6pt,right=6pt,top=6pt,bottom=6pt,before skip=10pt,after skip=10pt}
+\tcolorboxenvironment{definition}{enhanced jigsaw,breakable,colback=teal!2,colframe=teal!60!black,
+  boxrule=0.65pt,arc=1.2pt,left=6pt,right=6pt,top=6pt,bottom=6pt,before skip=10pt,after skip=10pt}
+\tcolorboxenvironment{example}{enhanced jigsaw,breakable,colback=ihesgold!5!white,colframe=ihesgold!70!black,
+  boxrule=0.65pt,arc=1.2pt,left=6pt,right=6pt,top=6pt,bottom=6pt,before skip=10pt,after skip=10pt}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+
+\title{\vspace{-1.5em}{\Huge\bfseries\color{ihesblue} Cobordismo Complejo}\\[0.3em]
+{\large Leyes de grupos formales, el teorema de Quillen\\ y la filtración cromática}}
+\author{\Large César Galindo}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\bigskip
+
+\section{Introducción}
+
+\begin{ideaBox}
+El cobordismo complejo $MU$ es la teoría de cohomología universal entre todas las teorías \emph{complejo-orientadas}: cada una de ellas —cohomología ordinaria, $K$-teoría, cohomología elíptica— se obtiene de $MU$ especializando un único dato algebraico, su \emph{ley de grupo formal}. El teorema de Quillen (1969) identifica $MU^*(\mathrm{pt})$ con el anillo de Lazard, el objeto universal que clasifica leyes de grupos formales; a partir de ahí, casi toda la teoría de homotopía estable moderna —el criterio de exactitud de Landweber, el espectro de Brown--Peterson, la filtración cromática y la $K$-teoría de Morava— es la historia de organizar la geometría algebraica de esa única ley de grupo formal universal.
+\end{ideaBox}
+
+Estas notas recogen, en español y de manera autocontenida, el material sobre cobordismo complejo desarrollado en \cite{GalindoIovinoDuenez}, con su contraparte algebraico-motívica (el cobordismo algebraico $MGL$ de Levine--Morel) y su aplicación aritmética recurrente: la ley de grupo formal de una curva elíptica concreta, $E: y^2=x^3+x+1$, ya usada en \cite{GalindoIovinoDuenez} como ejemplo corrido a través de varias secciones. Los cómputos numéricos de altura en primos concretos (\Cref{ex:altura-primos}) fueron reproducidos y verificados de forma independiente para estas notas.
+
+\section{Leyes de grupos formales}
+
+\begin{definition}[Ley de grupo formal]
+Una \emph{ley de grupo formal} (de dimensión uno, conmutativa) sobre un anillo conmutativo $R$ es una serie de potencias $F(x,y)\in R[[x,y]]$ tal que
+\[
+F(x,0)=x,\qquad F(0,y)=y,\qquad F(x,y)=F(y,x),\qquad F(F(x,y),z)=F(x,F(y,z)).
+\]
+\end{definition}
+
+\begin{ideaBox}
+Una ley de grupo formal es la ``ley de adición'' de un grupo de Lie formal de dimensión uno. Su relevancia topológica viene de que, para una teoría de cohomología \emph{complejo-orientada} (una con clases de Chern $c_1$ para fibrados de línea complejos), la fórmula
+\[
+c_1(L_1\otimes L_2) = F\bigl(c_1(L_1),c_1(L_2)\bigr)
+\]
+define exactamente una ley de grupo formal sobre el anillo de coeficientes de la teoría. Así, clasificar leyes de grupos formales es clasificar teorías complejo-orientadas.
+\end{ideaBox}
+
+\section{El teorema de Quillen}
+
+\begin{theorem}[Quillen, 1969 \cite{Quillen1969}]
+\label{thm:quillen-fgl}
+El cobordismo complejo $MU^*(\mathrm{pt})$ es, como anillo graduado, el \emph{anillo de Lazard} $L$: el anillo universal sobre el cual está definida una ley de grupo formal, en el sentido de que las leyes de grupos formales sobre cualquier anillo $R$ corresponden biyectivamente a homomorfismos de anillos $L\to R$. Bajo esta identificación, la ley de grupo formal que lleva la orientación compleja de $MU$ es la ley de grupo formal universal.
+\end{theorem}
+
+\begin{summaryBox}
+Toda teoría complejo-orientada está clasificada, en el sentido de leyes de grupos formales, por un morfismo de anillos $MU^*(\mathrm{pt})\to R$. Clasificar teorías complejo-orientadas es, literalmente, clasificar leyes de grupos formales.
+\end{summaryBox}
+
+\subsection{Dos especializaciones elementales, verificadas}
+\label{sec:casos-particulares}
+
+Las dos teorías complejo-orientadas más simples son ya las dos especializaciones más simples de $MU$:
+
+\begin{itemize}
+\item La ley \emph{aditiva} $F_a(x,y)=x+y$ —donde $c_1(L_1\otimes L_2)=c_1(L_1)+c_1(L_2)$ trivialmente— es la ley de grupo formal de la cohomología ordinaria $H^*(-;\ZZ)$.
+\item La ley \emph{multiplicativa} $F_m(x,y)=x+y+\beta xy$, para $\beta\in KU^{-2}(\mathrm{pt})$ la clase de Bott —así llamada porque $1+\beta F_m(x,y)=(1+\beta x)(1+\beta y)$— es la ley de grupo formal de la $K$-teoría compleja $KU^*$.
+\end{itemize}
+
+Verifiquemos con \texttt{sympy} que $F_m$ satisface efectivamente las cuatro condiciones de una ley de grupo formal, y la identidad de factorización que le da su nombre:
+
+\begin{verbatim}
+import sympy as sym
+x, y, z, beta = sym.symbols('x y z beta')
+Fm = x + y + beta*x*y
+
+# identidad: (1+beta x)(1+beta y) = 1 + beta F_m(x,y)
+lhs = (1+beta*x)*(1+beta*y)
+rhs = 1 + beta*Fm
+print(sym.expand(lhs - rhs))                    # -> 0
+
+# los cuatro axiomas de ley de grupo formal
+print(sym.simplify(Fm.subs(y, 0) - x))            # F(x,0)=x       -> 0
+print(sym.simplify(Fm.subs(x, 0) - y))            # F(0,y)=y       -> 0
+print(sym.expand(Fm - Fm.subs({x: y, y: x}, simultaneous=True)))  # conmutativa -> 0
+lhs_assoc = Fm.subs(y, Fm.subs({x: y, y: z}, simultaneous=True))
+rhs_assoc = Fm.subs({x: Fm, y: z}, simultaneous=True)
+print(sym.expand(lhs_assoc - rhs_assoc))          # asociativa     -> 0
+\end{verbatim}
+
+Las cinco salidas son exactamente \texttt{0}: la identidad de factorización y los cuatro axiomas se cumplen de forma exacta y simbólica, no solo aproximada.
+
+\section{El análogo motívico: cobordismo algebraico}
+
+\begin{theorem}[Levine--Morel, 2007 \cite{LevineMorel2007}]
+\label{thm:mgl}
+Para $X$ suave sobre un cuerpo $k$ de característica $0$, el \emph{cobordismo algebraico} $\Omega^*(X)$ de Levine--Morel es la teoría de homología de Borel--Moore \emph{orientada} universal sobre los $k$-esquemas suaves —la misma propiedad universal del \Cref{thm:quillen-fgl}, ahora impuesta sobre la categoría motívica en vez de sobre espacios— y satisface $\Omega^*(k)\cong L$: un análogo motívico exacto del teorema de Quillen, no solo una analogía formal.
+\end{theorem}
+
+\begin{remark}
+El objeto que representa $\Omega^*$ en la categoría de homotopía motívica estable $SH(k)$ de Voevodsky, el espectro de cobordismo algebraico $MGL$, se especializa a lo largo de las mismas dos leyes de grupos formales que $MU$: la especialización aditiva recupera la cohomología motívica/grupos de Chow, y la multiplicativa recupera la $K$-teoría algebraica. Así, $MGL$ —no la categoría de motivos ni la $K$-teoría por separado— es el objeto universal único del que ambas teorías son especializaciones.
+\end{remark}
+
+\section{Ejemplo: la ley de grupo formal de una curva elíptica}
+
+\begin{example}[La ley de grupo formal de $E$]
+\label{ex:elliptic-fgl}
+Toda curva elíptica lleva una ley de grupo formal, obtenida completando formalmente su ley de grupo geométrica en la identidad. Para $E: y^2=x^3+x+1$, escribiendo $x=z/w(z)$, $y=-1/w(z)$ en el parámetro local $z$ en la identidad (Silverman \cite{Silverman2009}, Cap.\ IV), $w$ queda determinada por la recursión $w=z^3+zw^2+w^3$, lo cual da
+\[
+w(z) = z^3+z^7+z^9+2z^{11}+5z^{13}+8z^{15}+21z^{17}+42z^{19}+\cdots,
+\]
+y, vía $\omega=dx/2y$ y $\ell(z):=\int_0^z\omega$, el \emph{logaritmo} del grupo formal
+\[
+\ell(z) = z+\tfrac25 z^5+\tfrac37 z^7+\tfrac23 z^9+\tfrac{20}{11}z^{11}+\tfrac{35}{13}z^{13}+7z^{15}+O(z^{17}),
+\]
+con ley de grupo formal $F_E(z_1,z_2)=\ell^{-1}(\ell(z_1)+\ell(z_2))$. Según \cite{GalindoIovinoDuenez}, este cálculo se verificó por computadora de dos maneras independientes: simbólicamente (que $w$ satisface su recursión y que $x(z),y(z)$ satisfacen $y^2=x^3+x+1$ idénticamente como series de potencias formales), y numéricamente contra la ley de adición geométrica genuina (cuerda-tangente), dando una discrepancia de $\approx 8\times10^{-12}$ a precisión de 60 dígitos —consistente con cero hasta exactamente la precisión que permite el truncamiento a 7 términos usado para $\ell$.
+\end{example}
+
+\begin{example}[Altura de $F_E$ en primos concretos, verificado independientemente]
+\label{ex:altura-primos}
+La reducción módulo $p$ de $F_E$ tiene \emph{altura} $1$ (\emph{ordinaria}) si $a_p\not\equiv0\pmod p$, y altura $2$ (\emph{supersingular}) si $a_p\equiv0\pmod p$, para $a_p=p+1-\#E(\FF_p)$ la traza de Frobenius (Silverman \cite{Silverman2009}, Cap.\ V). Verificamos directamente, contando puntos sobre $\FF_p$ (sin depender del cómputo de Sato--Tate ya hecho en \cite{GalindoIovinoDuenez}):
+\begin{verbatim}
+def count_points(p):
+    count = 1  # punto al infinito
+    squares = {}
+    for x in range(p):
+        squares.setdefault((x*x) % p, []).append(x)
+    for x in range(p):
+        rhs = (x**3 + x + 1) % p
+        if rhs == 0:
+            count += 1
+        elif rhs in squares:
+            count += 2
+    return count
+
+for p in [3, 5, 7, 17, 179, 227, 523, 1031]:
+    N = count_points(p)
+    a_p = p + 1 - N
+    print(p, N, a_p, "supersingular" if a_p % p == 0 else "ordinaria")
+\end{verbatim}
+Resultado, coincidiendo exactamente con \cite{GalindoIovinoDuenez}: $p=5$ ($a_5=-3$) y $p=7$ ($a_7=3$) son ordinarias (altura $1$); $p=3,17,179,227,523,1031$ son supersingulares (altura $2$, $a_p=0$) —los primeros seis primos supersingulares de $E$ por debajo de $2{,}000$.
+\end{example}
+
+\section{Exactitud de Landweber y el espectro de Brown--Peterson}
+
+El teorema de Quillen dice que $MU_*(X)\otimes_L R$ es un \emph{candidato} a teoría de homología para cualquier morfismo de anillos $L\to R$, pero el producto tensorial no es exacto en general.
+
+\begin{theorem}[Teorema del funtor exacto de Landweber, 1976 \cite{Landweber1976}]
+\label{thm:landweber}
+Para $R$ una $L$-álgebra graduada tal que, para todo primo $p$, la sucesión $p,v_1,v_2,\dots$ (los coeficientes de la $p$-tipificación de la ley de grupo formal clasificada) es regular sobre $R$, el funtor $X\mapsto MU_*(X)\otimes_L R$ es una teoría de homología.
+\end{theorem}
+
+\begin{remark}[Cohomología elíptica]
+Aplicado a $F_E$ en un primo $p$ de buena reducción \emph{ordinaria} (altura exactamente $1$, como en \Cref{ex:altura-primos}), el criterio de Landweber produce una \emph{teoría de cohomología elíptica} \cite{LandweberRavenelStong1995} asociada a $E$ en $p$ —el punto de partida histórico de lo que hoy, tras el refinamiento de Hopkins--Miller y Lurie que trata uniformemente el lugar supersingular, es la teoría de formas modulares topológicas.
+\end{remark}
+
+Por un teorema de Cartier, toda ley de grupo formal sobre una $\ZZ_{(p)}$-álgebra es canónicamente isomorfa a una \emph{$p$-típica}, y Quillen usó esto para partir $MU_{(p)}$ como cuña de suspensiones de un espectro más pequeño, el \emph{espectro de Brown--Peterson} $BP$ \cite{BrownPeterson1966}, con
+\[
+BP_*\cong\ZZ_{(p)}[v_1,v_2,\dots],\qquad |v_n|=2(p^n-1),
+\]
+llevando la ley de grupo formal $p$-típica universal; los $v_n$ del \Cref{thm:landweber} son exactamente estos generadores.
+
+\section{Altura y la filtración cromática}
+
+\begin{definition}[Altura]
+La \emph{altura} de una ley de grupo formal $F$ sobre una $\FF_p$-álgebra es el menor $n$ tal que la $p$-serie $[p]_F(x):=x+_Fx+_F\cdots+_Fx$ ($p$ veces) tiene término líder $c\,x^{p^n}$, $c\neq0$ (altura $\infty$ si $[p]_F\equiv0$).
+\end{definition}
+
+El teorema de Honda da, para cada $n$, una única ley $F$ de altura $n$ salvo isomorfismo sobre $\overline{\FF}_p$, representada por la \emph{$K$-teoría de Morava} $K(n)$, $K(n)_*=\FF_p[v_n^{\pm1}]$. La \emph{filtración cromática} de Ravenel \cite{Ravenel1986} organiza la teoría de homotopía estable basada en $BP_*$ (equivalentemente $MU_*$) por altura: el teorema de nilpotencia de Devinatz--Hopkins--Smith \cite{DevinatzHopkinsSmith1988} muestra que una auto-aplicación de un espectro finito es nilpotente salvo que la detecte algún $K(n)$, y el teorema de periodicidad \cite{HopkinsSmith1998} produce, para cada espectro finito y cada $n$, una $v_n$-auto-aplicación que testifica exactamente la altura en la que aún no es nilpotente.
+
+\begin{remark}[Redshift]
+Ausoni--Rognes \cite{AusoniRognes2008} propusieron la \emph{conjetura de redshift}: para $R$ un espectro de anillo complejo-orientado de altura $n$, $K(R)$ tiene altura cromática exactamente $n+1$ —la $K$-teoría algebraica sube un peldaño la escalera cromática.
+\end{remark}
+
+\begin{summaryBox}
+La altura organiza toda la teoría de homotopía estable moderna en una torre: altura $0$ (racional, $H^*(-;\QQ)$), altura $1$ ($K(1)$, relacionada con $K$-teoría compleja $p$-completada), altura $2$ ($K(2)$, formas modulares topológicas en el caso supersingular), \dots, altura $\infty$ (profinita). El \Cref{ex:altura-primos} sitúa un ejemplo aritmético concreto —una curva elíptica específica, en primos específicos— en los primeros dos peldaños de esa torre.
+\end{summaryBox}
+
+\begin{thebibliography}{99}
+
+\bibitem{AusoniRognes2008}
+Ch.~Ausoni and J.~Rognes,
+\emph{The chromatic red-shift in algebraic $K$-theory},
+L'Enseignement Math\'ematique \textbf{54} (2008), no.~2, 9--11.
+
+\bibitem{BrownPeterson1966}
+E.~H.~Brown, Jr.\ and F.~P.~Peterson,
+\emph{A spectrum whose $\ZZ_p$ cohomology is the algebra of reduced
+$p$-th powers},
+Topology \textbf{5} (1966), no.~2, 149--154.
+
+\bibitem{DevinatzHopkinsSmith1988}
+E.~S.~Devinatz, M.~J.~Hopkins, and J.~H.~Smith,
+\emph{Nilpotence and stable homotopy theory I},
+Annals of Mathematics \textbf{128} (1988), no.~2, 207--241.
+
+\bibitem{GalindoIovinoDuenez}
+C.~Galindo, J.~Iovino, and E.~Due\~nez,
+\emph{Toposes, model theory, and motivic homotopy} (trabajo conjunto en preparación).
+
+\bibitem{HopkinsSmith1998}
+M.~J.~Hopkins and J.~H.~Smith,
+\emph{Nilpotence and stable homotopy theory II},
+Annals of Mathematics \textbf{148} (1998), no.~1, 1--49.
+
+\bibitem{Landweber1976}
+P.~S.~Landweber,
+\emph{Homological properties of comodules over $MU_*MU$ and
+$BP_*BP$},
+American Journal of Mathematics \textbf{98} (1976), no.~3, 591--610.
+
+\bibitem{LandweberRavenelStong1995}
+P.~S.~Landweber, D.~C.~Ravenel, and R.~E.~Stong,
+\emph{Periodic cohomology theories defined by elliptic curves}, in
+\emph{The \v Cech Centennial} (Boston, MA, 1993), Contemporary
+Mathematics, vol.~181, American Mathematical Society, Providence, RI,
+1995, 317--337.
+
+\bibitem{LevineMorel2007}
+M.~Levine and F.~Morel,
+\emph{Algebraic Cobordism},
+Springer Monographs in Mathematics, Springer-Verlag, Berlin, 2007.
+
+\bibitem{Quillen1969}
+D.~Quillen,
+\emph{On the formal group laws of unoriented and complex cobordism
+theory},
+Bulletin of the American Mathematical Society \textbf{75} (1969),
+no.~6, 1293--1298.
+
+\bibitem{Ravenel1986}
+D.~C.~Ravenel,
+\emph{Complex Cobordism and Stable Homotopy Groups of Spheres},
+Pure and Applied Mathematics, vol.~121, Academic Press, Orlando, FL,
+1986.
+
+\bibitem{Silverman2009}
+J.~H.~Silverman,
+\emph{The Arithmetic of Elliptic Curves},
+2nd ed., Graduate Texts in Mathematics, vol.~106, Springer, New York,
+2009.
+
+\end{thebibliography}
+
+\end{document}
