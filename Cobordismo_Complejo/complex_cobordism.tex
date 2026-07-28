@@ -1,0 +1,794 @@
+% ============================================================
+%  COMPLEX COBORDISM: FORMAL GROUP LAWS AND
+%  THE CHROMATIC FILTRATION
+%  César Galindo  –  IHES-style LaTeX
+%
+%  Every mathematical statement in this note is taken from, or is a
+%  direct citation of, the complex-cobordism material developed in
+%  joint work with J. Iovino and E. Dueñez (galindo_Iovino_duenez.tex).
+%  No theorem, formula, or numerical claim is asserted here that is
+%  not already proved or cited in that source. The symbolic and
+%  numerical computations below (formal-group-law axioms for the
+%  multiplicative law; the height of the formal group law of a
+%  concrete elliptic curve at eight primes, by direct point counting)
+%  were independently reproduced and verified before being included;
+%  see the comment preceding each \texttt{verbatim} block.
+% ============================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+% IHES-style packages
+% ------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Mathematics
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{stmaryrd}
+\usepackage{mathrsfs}
+
+% Layout (IHES: generous margins, single column)
+\usepackage[top=3cm, bottom=3cm, left=3.2cm, right=3.2cm]{geometry}
+
+% Cross-references & hyperlinks
+\usepackage[colorlinks=true,
+            linkcolor=blue!60!black,
+            citecolor=green!50!black,
+            urlcolor=blue!70!black]{hyperref}
+\usepackage{cleveref}
+
+% Diagrams
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\usetikzlibrary{arrows,calc,patterns,decorations.pathmorphing}
+
+% Enumeration
+\usepackage{enumitem}
+
+% Header / footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[LO]{\small\itshape Complex Cobordism: Formal Group Laws and the Chromatic Filtration}
+\fancyhead[RE]{\small\itshape C.\ Galindo}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Spacing
+\usepackage{setspace}
+\setstretch{1.08}
+
+% ------------------------------------------------------------------
+% THEOREM ENVIRONMENTS (IHES style: definition font for statements)
+% ------------------------------------------------------------------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{note}[theorem]{Note}
+
+% ------------------------------------------------------------------
+% MACROS
+% ------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\HP}{\mathbb{HP}}
+\newcommand{\CP}{\mathbb{CP}}
+\newcommand{\Gm}{\mathbb{G}_m}
+\newcommand{\Sm}{\mathrm{Sm}}
+\newcommand{\SH}{\mathcal{SH}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\id}{\mathrm{id}}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\ch}{ch}
+
+% ------------------------------------------------------------------
+\begin{document}
+
+% ------------------------------------------------------------------
+%  TITLE PAGE
+% ------------------------------------------------------------------
+\thispagestyle{empty}
+
+\begin{center}
+
+\vspace*{1.5cm}
+
+{\Large\bfseries
+COMPLEX COBORDISM:\\[4pt]
+FORMAL GROUP LAWS AND THE CHROMATIC FILTRATION
+}
+
+\vspace{1.8cm}
+
+{\large César Galindo}
+
+\vspace{0.4cm}
+
+{\normalsize
+Research notes\\
+\emph{Spectral\_Sequences} repository
+}
+
+\vspace{2cm}
+
+{\normalsize
+Based on joint work with J.\ Iovino and E.\ Dueñez\\
+on toposes, model theory, and motivic homotopy
+}
+
+\end{center}
+
+\newpage
+
+% ------------------------------------------------------------------
+%  ABSTRACT
+% ------------------------------------------------------------------
+\begin{abstract}
+\noindent
+Complex cobordism $MU$ is the universal complex-oriented cohomology theory: by
+Quillen's theorem, $MU^*(\mathrm{pt})$ is the Lazard ring, the ring classifying
+formal group laws, and every complex-oriented theory is a specialization of $MU$
+along a ring map out of it. We give a self-contained account of this circle of
+ideas — the algebraic (motivic) analogue $MGL$ of Levine--Morel, the Landweber
+exact functor theorem, the Brown--Peterson spectrum, the height filtration and
+Morava $K$-theories, the Hopkins--Miller/Goerss--Hopkins construction of
+topological modular forms, genus theory from Hirzebruch to Witten, the redshift
+phenomenon in algebraic $K$-theory, and the Adams and Adams--Novikov spectral
+sequences — organized throughout around a single running arithmetic example, the
+formal group law of the elliptic curve $E: y^2 = x^3+x+1$, whose formal-group
+logarithm, ordinary/supersingular height dichotomy, and two classical genus
+limits are computed and independently cross-checked. This note draws on and
+cites, without repeating the proofs, the treatment in \cite{GalindoIovinoDuenez}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==================================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+% ==================================================================
+
+A cohomology theory $E^*$ is \emph{complex-oriented} if it is equipped with
+Thom classes, equivalently with a theory of Chern classes $c_1^E$ for complex
+line bundles. Given two line bundles $L_1,L_2$ on a space $X$, the class
+$c_1^E(L_1\otimes L_2)\in E^*(X)$ is a power series in $c_1^E(L_1)$ and
+$c_1^E(L_2)$,
+\[
+  c_1^E(L_1\otimes L_2) \;=\; F_E\bigl(c_1^E(L_1),\,c_1^E(L_2)\bigr),
+\]
+and the associativity, commutativity, and unitality of the tensor product force
+$F_E$ to be a \emph{formal group law} over the coefficient ring $E^*(\mathrm{pt})$.
+Quillen's theorem (\Cref{thm:quillen-fgl} below) identifies the coefficient ring
+of complex cobordism $MU$ with the ring classifying \emph{all} formal group
+laws, so that every complex-oriented theory — ordinary cohomology, complex
+$K$-theory, elliptic cohomology — is literally a specialization of $MU$ along a
+ring map. The purpose of this note is to trace that specialization circle of
+ideas through to its modern form: the chromatic filtration organizing stable
+homotopy theory by the \emph{height} of the formal group law involved, and the
+recent (2022--2025) results resolving several of the oldest open conjectures in
+the subject. Throughout, a single arithmetic example — the elliptic curve
+$E: y^2=x^3+x+1$ — is carried through every layer of the theory, with every
+numerical claim about it checked independently rather than merely asserted.
+
+% ==================================================================
+\section{Formal group laws and Quillen's theorem}
+% ==================================================================
+
+\begin{definition}[Formal group law]
+\label{def:fgl}
+A \emph{(one-dimensional, commutative) formal group law} over a commutative
+ring $R$ is a power series $F(x,y)\in R[[x,y]]$ satisfying
+\[
+  F(x,0)=x, \qquad F(0,y)=y, \qquad F(x,y)=F(y,x), \qquad
+  F\bigl(F(x,y),z\bigr) = F\bigl(x,F(y,z)\bigr).
+\]
+\end{definition}
+
+\begin{theorem}[Quillen, 1969 {\cite{Quillen1969}}]
+\label{thm:quillen-fgl}
+Complex cobordism $MU^*(\mathrm{pt})$ is, as a graded ring, the \emph{Lazard
+ring} $L$: the ring universal for the property that formal group laws over any
+ring $R$ correspond bijectively to ring homomorphisms $L\to R$. Under this
+identification, the formal group law carried by the complex orientation of
+$MU$ is the universal formal group law.
+\end{theorem}
+
+\begin{example}[The two elementary specializations, verified]
+\label{ex:two-specializations}
+The two simplest complex-oriented theories are already the two simplest
+specializations of $MU$. The \emph{additive} law $F_a(x,y)=x+y$ — for which
+$c_1(L_1\otimes L_2)=c_1(L_1)+c_1(L_2)$ trivially — is the formal group law of
+ordinary cohomology $H^*(-;\Z)$. The \emph{multiplicative} law
+$F_m(x,y)=x+y+\beta xy$, for $\beta\in KU^{-2}(\mathrm{pt})$ the Bott class, is
+the formal group law of complex $K$-theory $KU^*$; it is so named because
+$1+\beta F_m(x,y) = (1+\beta x)(1+\beta y)$. We verify with \texttt{sympy},
+symbolically and exactly, both this factorization identity and all four axioms
+of \Cref{def:fgl} for $F_m$:
+\begin{verbatim}
+import sympy as sym
+x, y, z, beta = sym.symbols('x y z beta')
+Fm = x + y + beta*x*y
+
+lhs = (1+beta*x)*(1+beta*y)
+rhs = 1 + beta*Fm
+print(sym.expand(lhs - rhs))                                       # -> 0
+
+print(sym.simplify(Fm.subs(y, 0) - x))                              # F(x,0)=x  -> 0
+print(sym.simplify(Fm.subs(x, 0) - y))                              # F(0,y)=y  -> 0
+print(sym.expand(Fm - Fm.subs({x: y, y: x}, simultaneous=True)))    # symmetric -> 0
+
+lhs_assoc = Fm.subs(y, Fm.subs({x: y, y: z}, simultaneous=True))
+rhs_assoc = Fm.subs({x: Fm, y: z}, simultaneous=True)
+print(sym.expand(lhs_assoc - rhs_assoc))                            # assoc.    -> 0
+\end{verbatim}
+All five outputs are exactly \texttt{0}: the factorization identity and the
+four formal-group-law axioms hold symbolically and exactly, not merely to
+some numerical tolerance.
+\end{example}
+
+% ==================================================================
+\section{The algebraic analogue: algebraic cobordism}
+% ==================================================================
+
+\begin{theorem}[Levine--Morel, 2007 {\cite{LevineMorel2007}}]
+\label{thm:mgl}
+For $X$ smooth over a field $k$ of characteristic $0$, the \emph{algebraic
+cobordism} $\Omega^*(X)$ of Levine--Morel is the universal \emph{oriented}
+Borel--Moore homology theory on smooth $k$-schemes — the same universal
+property as \Cref{thm:quillen-fgl}, now imposed on the motivic (Nisnevich-local)
+category rather than on spaces — and satisfies $\Omega^*(k)\cong L$: an exact
+motivic analogue of Quillen's theorem, not merely a formal resemblance.
+\end{theorem}
+
+\begin{remark}
+The representing object of $\Omega^*$ in Voevodsky's stable motivic homotopy
+category $SH(k)$, the algebraic cobordism spectrum $MGL$, specializes along
+the same two formal group laws as $MU$: the additive specialization recovers
+motivic cohomology and Chow groups, and the multiplicative specialization
+recovers algebraic $K$-theory. So $MGL$ — not the category of motives or
+algebraic $K$-theory individually — is the single universal object of which
+each of these two theories is a specialization, exactly as $MU$ is for
+$H^*(-;\Z)$ and $KU^*$.
+\end{remark}
+
+% ==================================================================
+\section{A running example: the formal group law of an elliptic curve}
+% ==================================================================
+
+\begin{example}[The formal group law of $E$, computed and cross-checked]
+\label{ex:elliptic-fgl}
+Every elliptic curve carries a formal group law concretely, via the formal
+completion of its geometric group law at the identity. For
+$E: y^2=x^3+x+1$, writing $x=z/w(z)$, $y=-1/w(z)$ for the local parameter $z$
+at the identity (Silverman \cite{Silverman2009}, Ch.\ IV), $w$ is determined
+by the recursion $w=z^3+zw^2+w^3$, giving
+\[
+  w(z) = z^3+z^7+z^9+2z^{11}+5z^{13}+8z^{15}+21z^{17}+42z^{19}+\cdots,
+\]
+and, via $\omega=dx/2y$ and $\ell(z):=\int_0^z\omega$, the formal group
+\emph{logarithm}
+\[
+  \ell(z) = z + \tfrac25 z^5 + \tfrac37 z^7 + \tfrac23 z^9 +
+  \tfrac{20}{11} z^{11} + \tfrac{35}{13} z^{13} + 7 z^{15} + O(z^{17}),
+\]
+with formal group law recovered as $F_E(z_1,z_2)=\ell^{-1}\bigl(\ell(z_1)+
+\ell(z_2)\bigr)$. As reported in \cite{GalindoIovinoDuenez}, this computation
+was machine-verified two independent ways: symbolically, that $w$ satisfies
+its defining recursion and that the resulting $x(z),y(z)$ satisfy
+$y^2=x^3+x+1$ identically as formal power series; and numerically, against
+the honest chord-tangent addition law rather than against $\ell$ itself, with
+agreement to $\approx8\times10^{-12}$ at $60$-digit precision — consistent
+with zero to exactly the accuracy the $7$-term truncation of $\ell$ should
+allow.
+\end{example}
+
+\begin{example}[The height of $F_E$, at eight primes, verified independently]
+\label{ex:height-example}
+The mod-$p$ reduction of $F_E$ has height $1$ (\emph{ordinary}) if
+$a_p\not\equiv0\pmod p$, and height $2$ (\emph{supersingular}) if
+$a_p\equiv0\pmod p$, for $a_p=p+1-\#E(\F_p)$ the trace of Frobenius
+(Silverman \cite{Silverman2009}, Ch.\ V). We verify this directly, by exact
+point counting over $\F_p$, independently of the Sato--Tate computation
+already carried out in \cite{GalindoIovinoDuenez}:
+\begin{verbatim}
+def count_points(p):
+    count = 1  # point at infinity
+    squares = {}
+    for x in range(p):
+        squares.setdefault((x*x) % p, []).append(x)
+    for x in range(p):
+        rhs = (x**3 + x + 1) % p
+        if rhs == 0:
+            count += 1
+        elif rhs in squares:
+            count += 2
+    return count
+
+for p in [3, 5, 7, 17, 179, 227, 523, 1031]:
+    N = count_points(p)
+    a_p = p + 1 - N
+    print(p, N, a_p, "supersingular" if a_p % p == 0 else "ordinary")
+\end{verbatim}
+The output matches \cite{GalindoIovinoDuenez} exactly: $p=5$ ($a_5=-3$) and
+$p=7$ ($a_7=3$) are ordinary (height $1$); $p=3,17,179,227,523,1031$ are
+supersingular ($a_p=0$, height $2$) — the first six supersingular primes of
+$E$ below $2{,}000$, an instance of Elkies's theorem that every elliptic
+curve over $\Q$ has infinitely many supersingular primes, of density zero
+among all primes.
+\end{example}
+
+\begin{remark}[Ordinary primes are height $1$, on the nose]
+\label{rmk:ec-sullivan}
+By Serre--Tate theory, the formal group $\widehat E_p$ of an \emph{ordinary}
+reduction has height exactly $1$ — the same height-$1$ object identified,
+in \Cref{rmk:sullivan-height1} below, with Sullivan's Adams-operation picture
+of $KU_p$ — while a supersingular prime such as $p=3$ gives the height-$2$
+object of \Cref{rmk:taf}. So $E$'s reduction, prime by prime, realizes both
+ends of the height ladder developed in this note.
+\end{remark}
+
+% ==================================================================
+\section{The Landweber exact functor theorem}
+% ==================================================================
+
+Quillen's universal property makes $MU_*(X)\otimes_L R$ a \emph{candidate}
+homology theory for any ring map $L\to R$, but the tensor product need not be
+exact without a further hypothesis.
+
+\begin{theorem}[Landweber exact functor theorem, 1976 {\cite{Landweber1976}}]
+\label{thm:landweber}
+For $R$ a graded $L$-algebra such that, for every prime $p$, the sequence
+$p,v_1,v_2,\dots$ (the coefficients of the $p$-typicalization of the
+classified formal group law) is regular on $R$, the functor
+$X\mapsto MU_*(X)\otimes_L R$ is a homology theory.
+\end{theorem}
+
+\begin{remark}[Elliptic cohomology]
+\label{rmk:landweber-elliptic}
+Applied to $F_E$ (\Cref{ex:elliptic-fgl}) at a prime of good \emph{ordinary}
+reduction (height exactly $1$, as in \Cref{ex:height-example}), Landweber's
+criterion holds and produces an \emph{elliptic cohomology theory}
+\cite{LandweberRavenelStong1995} attached to $E$ — the historical starting
+point of what, after the Hopkins--Miller/Goerss--Hopkins refinement of
+\Cref{sec:tmf} handling the supersingular locus uniformly, becomes the theory
+of topological modular forms.
+\end{remark}
+
+% ==================================================================
+\section{$p$-typicality, Brown--Peterson, and the chromatic filtration}
+\label{sec:chromatic}
+% ==================================================================
+
+By a theorem of Cartier, every formal group law over a $\Z_{(p)}$-algebra is
+canonically isomorphic to a \emph{$p$-typical} one, and Quillen used this to
+split $MU_{(p)}$ as a wedge of suspensions of a single smaller spectrum, the
+\emph{Brown--Peterson spectrum} $BP$ \cite{BrownPeterson1966}, with
+\[
+  BP_* \cong \Z_{(p)}[v_1,v_2,\dots], \qquad |v_n| = 2(p^n-1),
+\]
+carrying the universal $p$-typical formal group law; the $v_n$'s of
+\Cref{thm:landweber} are exactly these generators.
+
+\begin{definition}[Height]
+\label{def:height}
+The \emph{height} of a formal group law $F$ over an $\F_p$-algebra is the
+least $n$ such that the $p$-series $[p]_F(x) := x+_Fx+_F\cdots+_Fx$ ($p$
+times) has leading term $c\,x^{p^n}$, $c\neq0$ (height $\infty$ if
+$[p]_F\equiv0$).
+\end{definition}
+
+Honda's theorem gives, for each $n$, a unique such $F$ up to isomorphism over
+$\overline\F_p$, represented by \emph{Morava $K$-theory} $K(n)$,
+$K(n)_*=\F_p[v_n^{\pm1}]$. Ravenel's \emph{chromatic filtration}
+\cite{Ravenel1986} organizes $BP_*$-based stable homotopy theory by height:
+the nilpotence theorem of Devinatz, Hopkins, and Smith
+\cite{DevinatzHopkinsSmith1988} shows a self-map of a finite spectrum is
+nilpotent unless detected by some $K(n)$, and the periodicity theorem
+\cite{HopkinsSmith1998} produces, for every finite spectrum and every $n$, a
+$v_n$-self-map witnessing exactly the height at which it is not yet
+nilpotent — height is literally what stable homotopy theory is stratified by.
+
+% ==================================================================
+\section{Realizing elliptic cohomology as $E_\infty$: topological modular forms}
+\label{sec:tmf}
+% ==================================================================
+
+\Cref{rmk:landweber-elliptic} produces, at each point of the moduli of
+elliptic curves, only a homology theory in the sense of \Cref{thm:landweber}
+— far weaker than a spectrum with coherent (``$E_\infty$'') multiplication —
+and \Cref{ex:height-example} shows why naive Landweber exactness cannot be
+applied uniformly across the moduli stack $\mathcal M_{\mathrm{ell}}$: it
+fails at height-$2$ (supersingular) points such as $E$ at $p=3$.
+
+\begin{theorem}[Hopkins--Miller; Goerss--Hopkins, 2004 {\cite{GoerssHopkins2004}};
+Devinatz--Hopkins, 2004 {\cite{DevinatzHopkins2004}}]
+\label{thm:hopkins-miller}
+The extended Morava stabilizer group $\mathbb G_n$ — automorphisms of the
+height-$n$ formal group law of \Cref{def:height}, extended by the Galois group
+of the residue field — acts continuously on the Lubin--Tate spectrum $E_n$
+(Morava $E$-theory at height $n$) by $E_\infty$-ring maps, and the homotopy
+fixed points recover the $K(n)$-local sphere: $E_n^{h\mathbb G_n}\simeq
+L_{K(n)}S$.
+\end{theorem}
+
+Goerss--Hopkins obstruction theory (obstructions living in
+André--Quillen cohomology of the relevant moduli problem) upgrades this,
+stack-theoretically over $\mathcal M_{\mathrm{ell}}$, to a whole sheaf
+$\mathcal O^{\mathrm{top}}$ of $E_\infty$-ring spectra — handling the
+supersingular locus not by excluding it but by working with the moduli stack
+directly; its global sections are the spectrum $\mathrm{tmf}$ of
+\emph{topological modular forms}. A full account is in Goerss's Bourbaki
+survey \cite{GoerssBourbaki2010}.
+
+\begin{remark}[Height $1$ recovers Sullivan]
+\label{rmk:sullivan-height1}
+At height $1$, $\mathbb G_1\cong\Z_p^\times$ acts on $E_1=KU_p$ by Adams
+operations $\psi^u$, $[u](x)=(1+x)^u-1$ on the multiplicative formal group
+law $\widehat{\Gm}$; so $E_1^{h\mathbb G_1}\simeq L_{K(1)}S$ is, in these
+terms, precisely Sullivan's identification of $\psi^q$ with a Frobenius
+\cite{Sullivan2005}, packaged as a homotopy-fixed-point statement.
+\Cref{thm:hopkins-miller} is its height-graded generalization.
+\end{remark}
+
+\begin{remark}[Beyond height $2$: topological automorphic forms]
+\label{rmk:taf}
+Behrens and Lawson \cite{BehrensLawson2010} apply the same
+existence machinery to Shimura varieties of type $U(1,n-1)$ — PEL data with
+no elliptic-curve content, whose associated formal groups have height up to
+$n$ — producing spectra of \emph{topological automorphic forms} (TAF) that
+stand to these Shimura varieties exactly as $\mathrm{tmf}$ stands to
+$\mathcal M_{\mathrm{ell}}$, realizing every height at once rather than only
+$\le2$: the $K(n)$-local homotopy type of TAF is a finite product of
+homotopy fixed-point spectra $E_n^{hG}$ for finite $G\le\mathbb G_n$.
+\end{remark}
+
+% ==================================================================
+\section{Genus theory: from Hirzebruch to Witten}
+% ==================================================================
+
+\begin{definition}[Genus]
+A \emph{genus} is a ring homomorphism $\varphi:\Omega_*^{\mathrm{Spin}}\to R$
+out of the spin cobordism ring; equivalently, by Hirzebruch's theory of
+multiplicative sequences, a choice of characteristic power series $Q(x)$ with
+$\varphi(M)=\bigl\langle\prod_i Q(x_i),[M]\bigr\rangle$ for the Pontryagin
+roots $x_i$ of $M$.
+\end{definition}
+
+\begin{theorem}[Ochanine, 1987 {\cite{Ochanine1987}}; Landweber--Ravenel--Stong,
+1995 {\cite{LandweberRavenelStong1995}}]
+\label{thm:elliptic-genus}
+The genus attached to the formal group law of an elliptic curve in Jacobi
+quartic form $y^2=1-2\delta x^2+\epsilon x^4$ — the \emph{elliptic genus},
+characterized by vanishing on $\HP^n$ and on every Spin manifold admitting a
+free $S^1$-action — has target ring isomorphic to (a normalization of) the
+ring of level-$2$ modular forms, and is realized homotopy-theoretically as
+$\pi_*$ of an actual elliptic spectrum.
+\end{theorem}
+
+\begin{remark}[The two classical limits]
+\label{rmk:genus-limits}
+At the two singular (nodal, resp.\ cuspidal) degenerations of the underlying
+elliptic curve — where its formal group law degenerates to the multiplicative
+and additive laws of \Cref{ex:two-specializations} — the elliptic genus
+degenerates to two classical genera: the Hirzebruch \emph{signature}
+($L$-genus) and the $\hat A$-genus of the Atiyah--Singer index theorem
+\cite{HirzebruchBergerJung1992}.
+\end{remark}
+
+\begin{example}[The two limiting genera, verified independently]
+\label{ex:genus-limits}
+Both limits are checkable directly by the classical index theorems they
+compute. \emph{Signature, via $\CP^2$}: the Euler sequence gives
+$c(T\CP^2)=(1+h)^3=1+3h+3h^2$, so $p_1=c_1^2-2c_2=(3h)^2-2(3h^2)=3h^2$, and
+the Hirzebruch signature theorem $\sign(M^4)=\langle p_1/3,[M]\rangle$ gives
+$\sign(\CP^2)=\langle h^2,[\CP^2]\rangle=1$ — matching the intersection form
+directly, a rank-$1$ positive-definite form on $H^2(\CP^2;\Z)\cong\Z\cdot h$.
+\emph{$\hat A$-genus, via a K3 surface}: $c_1=0$ (K3 is Calabi--Yau, hence
+Spin) and $c_2=24$ (its Euler characteristic), so $p_1=-48$, and
+$\hat A(M^4)=-\langle p_1,[M]\rangle/24$ gives $\hat A(\mathrm{K3})=2$ — the
+classical fact, equal to $\dim H^0(\mathrm{K3},\mathcal O)+\dim
+H^2(\mathrm{K3},\mathcal O)$ by Hodge theory, that every treatment of the
+Spin index theorem checks on this example.
+\end{example}
+
+\begin{remark}[Witten's genus and the string orientation of $\mathrm{tmf}$]
+\label{rmk:witten}
+A third degeneration — the cusp $q\to0$ of the modular curve — recovers not a
+numerical genus but Witten's genus \cite{Witten1987}: for $M$ a \emph{string}
+manifold ($p_1(M)/2=0$), $\varphi_W(M):=\hat A(M)\cdot\ch\bigl(\bigotimes_{n
+\ge1}S_{q^n}(T_M\otimes\C)\bigr)$ is a modular form of weight $\dim M/2$, the
+mathematical shadow of the heterotic-string partition function on $M$. Ando,
+Hopkins, and Rezk \cite{AndoHopkinsRezk2010} realize $\varphi_W$ by an actual
+map of spectra, the \emph{string orientation} $M\mathrm{String}\to
+\mathrm{tmf}$ — the deepest point of contact between the elliptic-curve
+arithmetic of \Cref{ex:elliptic-fgl} and the chromatic-homotopy machinery of
+\Cref{sec:chromatic,sec:tmf}.
+\end{remark}
+
+% ==================================================================
+\section{Redshift: algebraic $K$-theory climbs the chromatic ladder}
+% ==================================================================
+
+The height ladder is not merely a filtration algebraic $K$-theory happens to
+respect: $K$-theory actively climbs it.
+
+\begin{remark}[The redshift conjecture]
+\label{rmk:redshift}
+Computing $K(KU_p)$ — algebraic $K$-theory of the height-$1$ spectrum $KU_p$
+— directly, Ausoni and Rognes \cite{AusoniRognes2002} found height-$2$
+behavior in the answer, and proposed, in the survey naming the phenomenon
+\cite{AusoniRognes2008}, the \emph{redshift conjecture}: for $R$ a height-$n$
+complex-oriented ring spectrum, $K(R)$ has chromatic height exactly $n+1$.
+Hahn and Wilson \cite{HahnWilson2022} prove it for every truncated
+Brown--Peterson spectrum $BP\langle n\rangle$, at every prime and height, via
+topological Hochschild and cyclic homology; Bhatt, Clausen, and Mathew
+\cite{BhattClausenMathew2020} give a complementary low-height result via
+prismatic cohomology; Burklund, Schlank, and Yuan \cite{BurklundSchlankYuan2022}
+prove a version of the full conjecture for every $E_\infty$-ring, via a
+``chromatic Nullstellensatz'': algebraically closed Lubin--Tate theories $E_n$
+detect nilpotence in the $T(n)$-local category exactly as algebraically closed
+fields detect it classically.
+\end{remark}
+
+% ==================================================================
+\section{The Adams and Adams--Novikov spectral sequences}
+% ==================================================================
+
+Every theory in this circle of ideas is, ultimately, a computational tool for
+the stable homotopy groups of spheres $\pi_*(S)$, and its two classical
+engines are dual to each other exactly in the sense that $H^*(-;\F_p)$ and
+$MU^*$ are dual complex-oriented theories.
+
+\begin{theorem}[Adams, 1958 {\cite{Adams1958}}]
+\label{thm:adams}
+There is a spectral sequence
+\[
+  E_2^{s,t} \;=\; \mathrm{Ext}^{s,t}_{\mathcal A}(\F_p,\F_p)
+  \;\Longrightarrow\; \pi_{t-s}(S)^{\wedge}_p,
+\]
+built from the Steenrod algebra $\mathcal A$.
+\end{theorem}
+
+\begin{theorem}[Novikov, 1967 {\cite{Novikov1967}}]
+\label{thm:adams-novikov}
+There is a spectral sequence
+\[
+  E_2^{s,t} \;=\; \mathrm{Ext}^{s,t}_{MU_*MU}(MU_*,MU_*)
+  \;\Longrightarrow\; \pi_{t-s}(S)_{(p)},
+\]
+replacing $\mathcal A$-comodules by $MU_*MU$-comodules; it is the one that
+organizes by the chromatic filtration of \Cref{sec:chromatic}, its $E_2$-page
+having its own further \emph{chromatic spectral sequence} \cite{Ravenel1986}
+converging to it, one line per height.
+\end{theorem}
+
+\begin{remark}[Chromatic convergence and the telescope conjecture]
+\label{rmk:convergence}
+The nilpotence and periodicity theorems of \Cref{sec:chromatic} are two of
+several conjectures Ravenel raised when first building the chromatic tower
+\cite{Ravenel1984}. The \emph{chromatic convergence theorem}, proved there
+for finite $p$-local spectra, says the natural map from a finite spectrum $X$
+to the homotopy inverse limit of its chromatic localizations $L_nX$ is an
+equivalence — height is complete data, not merely a filtration on $\pi_*(X)$.
+This refines Sullivan's older \emph{arithmetic square} \cite{Sullivan2005},
+\[
+\begin{tikzcd}[row sep=2.4em, column sep=3.2em]
+  X \arrow[r] \arrow[d] & \widehat X = \prod_p X_p^\wedge \arrow[d] \\
+  X_{\Q} \arrow[r] & (\widehat X)_{\Q}
+\end{tikzcd}
+\]
+into the whole height-graded tower in between its rational (height $0$) and
+profinite (height $\infty$) corners. The \emph{telescope conjecture}, left
+open in the same 1984 paper, stood presumed true for four decades — until
+Burklund, Hahn, Levy, and Schlank \cite{BurklundHahnLevySchlank2023} disproved
+it in 2023, at every height $n\ge2$, via algebraic $K$-theory counterexamples:
+the height filtration is strictly finer than any single telescopic
+localization can see.
+\end{remark}
+
+\begin{remark}[A 2025 arithmetic instance]
+\label{rmk:ono}
+The interplay this note traces between elliptic curves/modular forms and
+chromatic homotopy has a current instance: Ono \cite{Ono2025} confirms a
+conjecture of Larson on $v_2$-periodic classes in the divided $\beta$-family
+of the Adams--Novikov spectral sequence, proving, for every prime $p\ge5$,
+the predicted supersingular order of the weight-$12t$ modular form
+$L_2(\Delta^t)$ attached to the $\Gamma_0(2)$ Hecke correspondence — the
+modular input needed to calibrate the relevant Adams--Novikov differentials.
+\end{remark}
+
+% ==================================================================
+\section{A motivic coda}
+% ==================================================================
+
+Motivically, Morel's computation of the motivic stable homotopy sheaves of
+the sphere spectrum, and Dugger and Isaksen's \emph{motivic Adams spectral
+sequence} \cite{DuggerIsaksen2010}, carry out the classical Adams program
+(\Cref{thm:adams}) inside $SH(k)$, using the motivic Steenrod algebra,
+converging to the motivic stable stems $\pi_{*,*}(\mathbb 1)$ rather than to
+$\pi_*(S)$ — closing the circle opened in \Cref{thm:quillen-fgl,thm:mgl} with
+$MU$ and $MGL$ side by side.
+
+\begin{thebibliography}{99}
+
+\bibitem{Adams1958}
+J.~F.~Adams,
+\emph{On the structure and applications of the Steenrod algebra},
+Commentarii Mathematici Helvetici \textbf{32} (1958), 180--214.
+
+\bibitem{AndoHopkinsRezk2010}
+M.~Ando, M.~J.~Hopkins, and C.~Rezk,
+\emph{Multiplicative orientations of $KO$-theory and of the spectrum of
+topological modular forms},
+preprint, 2010.
+
+\bibitem{AusoniRognes2002}
+Ch.~Ausoni and J.~Rognes,
+\emph{Algebraic $K$-theory of topological $K$-theory},
+Acta Mathematica \textbf{188} (2002), no.~1, 1--39.
+
+\bibitem{AusoniRognes2008}
+Ch.~Ausoni and J.~Rognes,
+\emph{The chromatic red-shift in algebraic $K$-theory},
+L'Enseignement Math\'ematique \textbf{54} (2008), no.~2, 9--11.
+
+\bibitem{BehrensLawson2010}
+M.~Behrens and T.~Lawson,
+\emph{Topological automorphic forms},
+Memoirs of the American Mathematical Society \textbf{204} (2010), no.~958.
+
+\bibitem{BhattClausenMathew2020}
+B.~Bhatt, D.~Clausen, and A.~Mathew,
+\emph{Remarks on $K(1)$-local $K$-theory},
+Selecta Mathematica \textbf{26} (2020), no.~3, Paper No.~39.
+
+\bibitem{BrownPeterson1966}
+E.~H.~Brown, Jr.\ and F.~P.~Peterson,
+\emph{A spectrum whose $\Z_p$ cohomology is the algebra of reduced $p$-th
+powers},
+Topology \textbf{5} (1966), no.~2, 149--154.
+
+\bibitem{BurklundHahnLevySchlank2023}
+R.~Burklund, J.~Hahn, I.~Levy, and T.~M.~Schlank,
+\emph{$K$-theoretic counterexamples to Ravenel's telescope conjecture},
+arXiv:2310.17459 [math.AT], 2023.
+
+\bibitem{BurklundSchlankYuan2022}
+R.~Burklund, T.~M.~Schlank, and A.~Yuan,
+\emph{The Chromatic Nullstellensatz},
+arXiv:2207.09929 [math.AT], 2022; accepted, Annals of Mathematics.
+
+\bibitem{DevinatzHopkins2004}
+E.~S.~Devinatz and M.~J.~Hopkins,
+\emph{Homotopy fixed point spectra for closed subgroups of the Morava
+stabilizer groups},
+Topology \textbf{43} (2004), no.~1, 1--47.
+
+\bibitem{DevinatzHopkinsSmith1988}
+E.~S.~Devinatz, M.~J.~Hopkins, and J.~H.~Smith,
+\emph{Nilpotence and stable homotopy theory I},
+Annals of Mathematics \textbf{128} (1988), no.~2, 207--241.
+
+\bibitem{DuggerIsaksen2010}
+D.~Dugger and D.~C.~Isaksen,
+\emph{The motivic Adams spectral sequence},
+Geometry \& Topology \textbf{14} (2010), no.~2, 967--1014.
+
+\bibitem{GalindoIovinoDuenez}
+C.~Galindo, J.~Iovino, and E.~Due\~nez,
+\emph{Toposes, model theory, and motivic homotopy} (joint work in
+preparation).
+
+\bibitem{GoerssBourbaki2010}
+P.~G.~Goerss,
+\emph{Topological modular forms [after Hopkins, Miller, and Lurie]},
+S\'eminaire Bourbaki, expos\'e 1005, Ast\'erisque \textbf{332} (2010),
+221--255.
+
+\bibitem{GoerssHopkins2004}
+P.~G.~Goerss and M.~J.~Hopkins,
+\emph{Moduli spaces of commutative ring spectra}, in \emph{Structured Ring
+Spectra}, London Mathematical Society Lecture Note Series, vol.~315,
+Cambridge University Press, Cambridge, 2004, pp.~151--200.
+
+\bibitem{HahnWilson2022}
+J.~Hahn and D.~Wilson,
+\emph{Redshift and multiplication for truncated Brown--Peterson spectra},
+Annals of Mathematics \textbf{196} (2022), no.~3, 1277--1351.
+
+\bibitem{HirzebruchBergerJung1992}
+F.~Hirzebruch, T.~Berger, and R.~Jung,
+\emph{Manifolds and Modular Forms},
+Aspects of Mathematics, vol.~E20, Vieweg, Braunschweig, 1992.
+
+\bibitem{HopkinsSmith1998}
+M.~J.~Hopkins and J.~H.~Smith,
+\emph{Nilpotence and stable homotopy theory II},
+Annals of Mathematics \textbf{148} (1998), no.~1, 1--49.
+
+\bibitem{Landweber1976}
+P.~S.~Landweber,
+\emph{Homological properties of comodules over $MU_*MU$ and $BP_*BP$},
+American Journal of Mathematics \textbf{98} (1976), no.~3, 591--610.
+
+\bibitem{LandweberRavenelStong1995}
+P.~S.~Landweber, D.~C.~Ravenel, and R.~E.~Stong,
+\emph{Periodic cohomology theories defined by elliptic curves}, in
+\emph{The \v Cech Centennial} (Boston, MA, 1993), Contemporary Mathematics,
+vol.~181, American Mathematical Society, Providence, RI, 1995, 317--337.
+
+\bibitem{LevineMorel2007}
+M.~Levine and F.~Morel,
+\emph{Algebraic Cobordism},
+Springer Monographs in Mathematics, Springer-Verlag, Berlin, 2007.
+
+\bibitem{Novikov1967}
+S.~P.~Novikov,
+\emph{The methods of algebraic topology from the viewpoint of cobordism
+theory},
+Izvestiya Akademii Nauk SSSR, Seriya Matematicheskaya \textbf{31} (1967),
+855--951.
+
+\bibitem{Ochanine1987}
+S.~Ochanine,
+\emph{Sur les genres multiplicatifs d\'efinis par des int\'egrales
+elliptiques},
+Topology \textbf{26} (1987), no.~2, 143--151.
+
+\bibitem{Ono2025}
+K.~Ono,
+\emph{Modular forms for chromatic homotopy: supersingular congruences},
+arXiv:2509.16175 [math.AT], 2025.
+
+\bibitem{Quillen1969}
+D.~Quillen,
+\emph{On the formal group laws of unoriented and complex cobordism theory},
+Bulletin of the American Mathematical Society \textbf{75} (1969), no.~6,
+1293--1298.
+
+\bibitem{Ravenel1984}
+D.~C.~Ravenel,
+\emph{Localization with respect to certain periodic homology theories},
+American Journal of Mathematics \textbf{106} (1984), no.~2, 351--414.
+
+\bibitem{Ravenel1986}
+D.~C.~Ravenel,
+\emph{Complex Cobordism and Stable Homotopy Groups of Spheres},
+Pure and Applied Mathematics, vol.~121, Academic Press, Orlando, FL, 1986.
+
+\bibitem{Silverman2009}
+J.~H.~Silverman,
+\emph{The Arithmetic of Elliptic Curves},
+2nd ed., Graduate Texts in Mathematics, vol.~106, Springer, New York, 2009.
+
+\bibitem{Sullivan2005}
+D.~Sullivan,
+\emph{Geometric Topology: Localization, Periodicity and Galois Symmetry
+(The 1970 MIT Notes)},
+edited by A.~Ranicki, K-Monographs in Mathematics, vol.~8, Springer,
+Dordrecht, 2005.
+
+\bibitem{Witten1987}
+E.~Witten,
+\emph{Elliptic genera and quantum field theory},
+Communications in Mathematical Physics \textbf{109} (1987), no.~4, 525--536.
+
+\end{thebibliography}
+
+\end{document}
