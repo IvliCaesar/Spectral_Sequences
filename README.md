@@ -12,6 +12,6 @@ Notas y artículos de investigación en topología algebraica / motívica y geom
 
 ## Sobre el contenido nuevo
 
-`Cobordismo_Complejo/cobordismo_complejo.tex` es una nota autocontenida en español, construida a partir del material sobre cobordismo complejo ya desarrollado en el trabajo conjunto de César Galindo con J. Iovino y E. Dueñez. Todo enunciado matemático está tomado o citado de esa fuente; los cómputos numéricos y simbólicos (verificación de los axiomas de ley de grupo formal, altura de la ley de grupo formal de una curva elíptica en varios primos) se reprodujeron y verificaron de forma independiente antes de incluirse aquí — ver los comentarios en cada bloque de código dentro del documento.
+`Cobordismo_Complejo/cobordismo_complejo.tex` es una nota autocontenida en español, construida a partir del material sobre cobordismo complejo desarrollado por César Galindo. Todo enunciado matemático está tomado o citado de esa fuente; los cómputos numéricos y simbólicos (verificación de los axiomas de ley de grupo formal, altura de la ley de grupo formal de una curva elíptica en varios primos) se reprodujeron y verificaron de forma independiente antes de incluirse aquí — ver los comentarios en cada bloque de código dentro del documento.
 
 Los archivos `.tex` de `SS/` y `Algebraic_Geometry/` que tenían fuente editable (no solo PDF) fueron revisados y ampliados con ejemplos o cómputos verificables, siguiendo la misma política: nunca afirmar un resultado nuevo no demostrado o citado ya en el propio documento.

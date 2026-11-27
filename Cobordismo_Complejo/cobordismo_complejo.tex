@@ -5,8 +5,8 @@
 %
 %  Todo el contenido matemático de este documento está tomado y
 %  reorganizado, con traducción al español, de las observaciones sobre
-%  cobordismo complejo en galindo_Iovino_duenez.tex (trabajo conjunto
-%  con J. Iovino y E. Dueñez), donde se citan y demuestran/verifican
+%  cobordismo complejo en the joint notes (trabajo conjunto
+%  con E. Dueñez), donde se citan y demuestran/verifican
 %  los resultados aquí recogidos. Ningún enunciado nuevo se afirma que
 %  no esté ya demostrado o citado en esa fuente. Los cómputos
 %  numéricos del Ejemplo~\ref{ex:altura-primos} y las identidades
@@ -107,7 +107,7 @@
 El cobordismo complejo $MU$ es la teoría de cohomología universal entre todas las teorías \emph{complejo-orientadas}: cada una de ellas —cohomología ordinaria, $K$-teoría, cohomología elíptica— se obtiene de $MU$ especializando un único dato algebraico, su \emph{ley de grupo formal}. El teorema de Quillen (1969) identifica $MU^*(\mathrm{pt})$ con el anillo de Lazard, el objeto universal que clasifica leyes de grupos formales; a partir de ahí, casi toda la teoría de homotopía estable moderna —el criterio de exactitud de Landweber, el espectro de Brown--Peterson, la filtración cromática y la $K$-teoría de Morava— es la historia de organizar la geometría algebraica de esa única ley de grupo formal universal.
 \end{ideaBox}
 
-Estas notas recogen, en español y de manera autocontenida, el material sobre cobordismo complejo desarrollado en \cite{GalindoIovinoDuenez}, con su contraparte algebraico-motívica (el cobordismo algebraico $MGL$ de Levine--Morel) y su aplicación aritmética recurrente: la ley de grupo formal de una curva elíptica concreta, $E: y^2=x^3+x+1$, ya usada en \cite{GalindoIovinoDuenez} como ejemplo corrido a través de varias secciones. Los cómputos numéricos de altura en primos concretos (\Cref{ex:altura-primos}) fueron reproducidos y verificados de forma independiente para estas notas.
+Estas notas recogen, en español y de manera autocontenida, el material sobre cobordismo complejo desarrollado en \cite{GalindoDuenez}, con su contraparte algebraico-motívica (el cobordismo algebraico $MGL$ de Levine--Morel) y su aplicación aritmética recurrente: la ley de grupo formal de una curva elíptica concreta, $E: y^2=x^3+x+1$, ya usada en \cite{GalindoDuenez} como ejemplo corrido a través de varias secciones. Los cómputos numéricos de altura en primos concretos (\Cref{ex:altura-primos}) fueron reproducidos y verificados de forma independiente para estas notas.
 
 \section{Leyes de grupos formales}
 
@@ -193,12 +193,12 @@ y, vía $\omega=dx/2y$ y $\ell(z):=\int_0^z\omega$, el \emph{logaritmo} del grup
 \[
 \ell(z) = z+\tfrac25 z^5+\tfrac37 z^7+\tfrac23 z^9+\tfrac{20}{11}z^{11}+\tfrac{35}{13}z^{13}+7z^{15}+O(z^{17}),
 \]
-con ley de grupo formal $F_E(z_1,z_2)=\ell^{-1}(\ell(z_1)+\ell(z_2))$. Según \cite{GalindoIovinoDuenez}, este cálculo se verificó por computadora de dos maneras independientes: simbólicamente (que $w$ satisface su recursión y que $x(z),y(z)$ satisfacen $y^2=x^3+x+1$ idénticamente como series de potencias formales), y numéricamente contra la ley de adición geométrica genuina (cuerda-tangente), dando una discrepancia de $\approx 8\times10^{-12}$ a precisión de 60 dígitos —consistente con cero hasta exactamente la precisión que permite el truncamiento a 7 términos usado para $\ell$.
+con ley de grupo formal $F_E(z_1,z_2)=\ell^{-1}(\ell(z_1)+\ell(z_2))$. Según \cite{GalindoDuenez}, este cálculo se verificó por computadora de dos maneras independientes: simbólicamente (que $w$ satisface su recursión y que $x(z),y(z)$ satisfacen $y^2=x^3+x+1$ idénticamente como series de potencias formales), y numéricamente contra la ley de adición geométrica genuina (cuerda-tangente), dando una discrepancia de $\approx 8\times10^{-12}$ a precisión de 60 dígitos —consistente con cero hasta exactamente la precisión que permite el truncamiento a 7 términos usado para $\ell$.
 \end{example}
 
 \begin{example}[Altura de $F_E$ en primos concretos, verificado independientemente]
 \label{ex:altura-primos}
-La reducción módulo $p$ de $F_E$ tiene \emph{altura} $1$ (\emph{ordinaria}) si $a_p\not\equiv0\pmod p$, y altura $2$ (\emph{supersingular}) si $a_p\equiv0\pmod p$, para $a_p=p+1-\#E(\FF_p)$ la traza de Frobenius (Silverman \cite{Silverman2009}, Cap.\ V). Verificamos directamente, contando puntos sobre $\FF_p$ (sin depender del cómputo de Sato--Tate ya hecho en \cite{GalindoIovinoDuenez}):
+La reducción módulo $p$ de $F_E$ tiene \emph{altura} $1$ (\emph{ordinaria}) si $a_p\not\equiv0\pmod p$, y altura $2$ (\emph{supersingular}) si $a_p\equiv0\pmod p$, para $a_p=p+1-\#E(\FF_p)$ la traza de Frobenius (Silverman \cite{Silverman2009}, Cap.\ V). Verificamos directamente, contando puntos sobre $\FF_p$ (sin depender del cómputo de Sato--Tate ya hecho en \cite{GalindoDuenez}):
 \begin{verbatim}
 def count_points(p):
     count = 1  # punto al infinito
@@ -218,7 +218,7 @@ for p in [3, 5, 7, 17, 179, 227, 523, 1031]:
     a_p = p + 1 - N
     print(p, N, a_p, "supersingular" if a_p % p == 0 else "ordinaria")
 \end{verbatim}
-Resultado, coincidiendo exactamente con \cite{GalindoIovinoDuenez}: $p=5$ ($a_5=-3$) y $p=7$ ($a_7=3$) son ordinarias (altura $1$); $p=3,17,179,227,523,1031$ son supersingulares (altura $2$, $a_p=0$) —los primeros seis primos supersingulares de $E$ por debajo de $2{,}000$.
+Resultado, coincidiendo exactamente con \cite{GalindoDuenez}: $p=5$ ($a_5=-3$) y $p=7$ ($a_7=3$) son ordinarias (altura $1$); $p=3,17,179,227,523,1031$ son supersingulares (altura $2$, $a_p=0$) —los primeros seis primos supersingulares de $E$ por debajo de $2{,}000$.
 \end{example}
 
 \section{Exactitud de Landweber y el espectro de Brown--Peterson}
@@ -274,8 +274,8 @@ E.~S.~Devinatz, M.~J.~Hopkins, and J.~H.~Smith,
 \emph{Nilpotence and stable homotopy theory I},
 Annals of Mathematics \textbf{128} (1988), no.~2, 207--241.
 
-\bibitem{GalindoIovinoDuenez}
-C.~Galindo, J.~Iovino, and E.~Due\~nez,
+\bibitem{GalindoDuenez}
+C.~Galindo and E.~Due\~nez,
 \emph{Toposes, model theory, and motivic homotopy} (trabajo conjunto en preparación).
 
 \bibitem{HopkinsSmith1998}

@@ -5,7 +5,7 @@
 %
 %  Every mathematical statement in this note is taken from, or is a
 %  direct citation of, the complex-cobordism material developed in
-%  joint work with J. Iovino and E. Dueñez (galindo_Iovino_duenez.tex).
+%  joint work with E. Dueñez (the joint notes).
 %  No theorem, formula, or numerical claim is asserted here that is
 %  not already proved or cited in that source. The symbolic and
 %  numerical computations below (formal-group-law axioms for the
@@ -127,7 +127,7 @@ Research notes\\
 \vspace{2cm}
 
 {\normalsize
-Based on joint work with J.\ Iovino and E.\ Dueñez\\
+Based on joint work with E.\ Dueñez\\
 on toposes, model theory, and motivic homotopy
 }
 
@@ -153,7 +153,7 @@ sequences — organized throughout around a single running arithmetic example, t
 formal group law of the elliptic curve $E: y^2 = x^3+x+1$, whose formal-group
 logarithm, ordinary/supersingular height dichotomy, and two classical genus
 limits are computed and independently cross-checked. This note draws on and
-cites, without repeating the proofs, the treatment in \cite{GalindoIovinoDuenez}.
+cites, without repeating the proofs, the treatment in \cite{GalindoDuenez}.
 \end{abstract}
 
 \tableofcontents
@@ -288,7 +288,7 @@ and, via $\omega=dx/2y$ and $\ell(z):=\int_0^z\omega$, the formal group
   \tfrac{20}{11} z^{11} + \tfrac{35}{13} z^{13} + 7 z^{15} + O(z^{17}),
 \]
 with formal group law recovered as $F_E(z_1,z_2)=\ell^{-1}\bigl(\ell(z_1)+
-\ell(z_2)\bigr)$. As reported in \cite{GalindoIovinoDuenez}, this computation
+\ell(z_2)\bigr)$. As reported in \cite{GalindoDuenez}, this computation
 was machine-verified two independent ways: symbolically, that $w$ satisfies
 its defining recursion and that the resulting $x(z),y(z)$ satisfy
 $y^2=x^3+x+1$ identically as formal power series; and numerically, against
@@ -305,7 +305,7 @@ $a_p\not\equiv0\pmod p$, and height $2$ (\emph{supersingular}) if
 $a_p\equiv0\pmod p$, for $a_p=p+1-\#E(\F_p)$ the trace of Frobenius
 (Silverman \cite{Silverman2009}, Ch.\ V). We verify this directly, by exact
 point counting over $\F_p$, independently of the Sato--Tate computation
-already carried out in \cite{GalindoIovinoDuenez}:
+already carried out in \cite{GalindoDuenez}:
 \begin{verbatim}
 def count_points(p):
     count = 1  # point at infinity
@@ -325,7 +325,7 @@ for p in [3, 5, 7, 17, 179, 227, 523, 1031]:
     a_p = p + 1 - N
     print(p, N, a_p, "supersingular" if a_p % p == 0 else "ordinary")
 \end{verbatim}
-The output matches \cite{GalindoIovinoDuenez} exactly: $p=5$ ($a_5=-3$) and
+The output matches \cite{GalindoDuenez} exactly: $p=5$ ($a_5=-3$) and
 $p=7$ ($a_7=3$) are ordinary (height $1$); $p=3,17,179,227,523,1031$ are
 supersingular ($a_p=0$, height $2$) — the first six supersingular primes of
 $E$ below $2{,}000$, an instance of Elkies's theorem that every elliptic
@@ -690,8 +690,8 @@ D.~Dugger and D.~C.~Isaksen,
 \emph{The motivic Adams spectral sequence},
 Geometry \& Topology \textbf{14} (2010), no.~2, 967--1014.
 
-\bibitem{GalindoIovinoDuenez}
-C.~Galindo, J.~Iovino, and E.~Due\~nez,
+\bibitem{GalindoDuenez}
+C.~Galindo and E.~Due\~nez,
 \emph{Toposes, model theory, and motivic homotopy} (joint work in
 preparation).
 
